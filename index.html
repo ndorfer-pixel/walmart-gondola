@@ -383,15 +383,33 @@
     agregarArchivos(Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/')));
   });
 
+  // ── Comprimir imagen ───────────────────────────────────
+  function comprimirImagen(file, maxWidth = 1920, quality = 0.85) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        if (w > maxWidth) { h = Math.round(h * maxWidth / w); w = maxWidth; }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        canvas.toBlob(blob => resolve(blob), 'image/jpeg', quality);
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    });
+  }
+
   // ── Subida principal ────────────────────────────────────
   async function subirImagenes() {
     const sala = document.getElementById('sala-select').value;
     if (!sala || archivos.length === 0) return;
 
-    const btn      = document.getElementById('btn-subir');
-    const pwrap    = document.getElementById('progress-wrap');
-    const pbar     = document.getElementById('progress-bar');
-    const plabel   = document.getElementById('progress-label');
+    const btn    = document.getElementById('btn-subir');
+    const pwrap  = document.getElementById('progress-wrap');
+    const pbar   = document.getElementById('progress-bar');
+    const plabel = document.getElementById('progress-label');
 
     btn.disabled = true;
     pwrap.style.display = 'block';
@@ -401,14 +419,14 @@
     for (let i = 0; i < archivos.length; i++) {
       const f = archivos[i];
       plabel.textContent = `Subiendo ${i + 1} de ${archivos.length}...`;
-      pbar.style.width   = `${Math.round(((i) / archivos.length) * 100)}%`;
+      pbar.style.width   = `${Math.round((i / archivos.length) * 100)}%`;
 
       try {
+        const blob   = await comprimirImagen(f);
         const ts     = new Date().toISOString().replace(/[:.]/g, '-');
         const uid    = Math.random().toString(36).slice(2, 8);
-        const ext    = f.name.split('.').pop() || 'jpg';
-        const nombre = `${sala.replace(/\s+/g, '_')}_${ts}_${uid}.${ext}`;
-        const url    = await subirAStorage(f, nombre);
+        const nombre = `${sala.replace(/\s+/g, '_')}_${ts}_${uid}.jpg`;
+        const url    = await subirAStorage(blob, nombre);
         await insertarEnDB(sala, url, nombre);
       } catch (err) {
         errores.push(f.name);
