@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>ICB · Góndola Walmart</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --azul:      #0071CE;
+      --azul-dark: #005BA1;
+      --verde:     #00A651;
+      --rojo:      #E53935;
+      --gris-bg:   #F5F6FA;
+      --gris-borde:#E0E3EC;
+      --texto:     #1A1D2E;
+      --subtexto:  #6B7280;
+      --blanco:    #FFFFFF;
+      --radio:     14px;
+      --sombra:    0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--gris-bg);
+      color: var(--texto);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--azul);
+      padding: 18px 20px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,113,206,0.25);
+    }
+    header .logo {
+      width: 36px; height: 36px;
+      background: var(--blanco);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; color: var(--azul);
+      flex-shrink: 0;
+    }
+    header h1 { font-size: 17px; font-weight: 600; color: var(--blanco); line-height: 1.2; }
+    header p  { font-size: 12px; color: rgba(255,255,255,0.75); }
+
+    /* ── Contenedor ── */
+    .container { max-width: 480px; margin: 0 auto; padding: 20px 16px; }
+
+    /* ── Card ── */
+    .card {
+      background: var(--blanco);
+      border-radius: var(--radio);
+      box-shadow: var(--sombra);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--subtexto);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 14px;
+    }
+
+    /* ── Select sala ── */
+    select {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1.5px solid var(--gris-borde);
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      color: var(--texto);
+      background: var(--blanco);
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    select:focus { outline: none; border-color: var(--azul); }
+
+    /* ── Zona de subida ── */
+    .upload-zone {
+      border: 2px dashed var(--gris-borde);
+      border-radius: var(--radio);
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--gris-bg);
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--azul);
+      background: #EFF6FF;
+    }
+    .upload-zone .icon { font-size: 36px; margin-bottom: 10px; }
+    .upload-zone h3   { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    .upload-zone p    { font-size: 13px; color: var(--subtexto); }
+    .upload-zone input { display: none; }
+
+    .btn-camara {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-top: 14px;
+      padding: 10px 18px;
+      background: var(--azul);
+      color: var(--blanco);
+      border: none; border-radius: 8px;
+      font-size: 14px; font-weight: 500;
+      cursor: pointer; font-family: 'Inter', sans-serif;
+      transition: background 0.2s;
+    }
+    .btn-camara:hover { background: var(--azul-dark); }
+
+    /* ── Previews ── */
+    #preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .preview-item {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      aspect-ratio: 1;
+      background: var(--gris-borde);
+    }
+    .preview-item img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+    .preview-item .remove-btn {
+      position: absolute; top: 4px; right: 4px;
+      width: 22px; height: 22px;
+      background: rgba(0,0,0,0.6);
+      color: white; border: none; border-radius: 50%;
+      font-size: 12px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .preview-count {
+      font-size: 13px; color: var(--subtexto);
+      margin-top: 10px; text-align: center;
+    }
+
+    /* ── Botón subir ── */
+    .btn-subir {
+      width: 100%;
+      padding: 15px;
+      background: var(--azul);
+      color: var(--blanco);
+      border: none; border-radius: var(--radio);
+      font-size: 16px; font-weight: 600;
+      cursor: pointer; font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-subir:hover:not(:disabled) { background: var(--azul-dark); transform: translateY(-1px); }
+    .btn-subir:disabled { background: var(--gris-borde); color: var(--subtexto); cursor: not-allowed; transform: none; }
+
+    /* ── Progress ── */
+    .progress-wrap { display: none; margin-bottom: 16px; }
+    .progress-bar-bg {
+      background: var(--gris-borde); border-radius: 99px;
+      height: 8px; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; background: var(--azul);
+      border-radius: 99px; transition: width 0.3s;
+      width: 0%;
+    }
+    .progress-label { font-size: 12px; color: var(--subtexto); margin-top: 6px; text-align: center; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      padding: 14px 24px; border-radius: 12px;
+      font-size: 14px; font-weight: 500; color: var(--blanco);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      z-index: 999; opacity: 0;
+      transition: opacity 0.3s;
+      white-space: nowrap;
+      max-width: 90vw; text-align: center;
+    }
+    .toast.show { opacity: 1; }
+    .toast.success { background: var(--verde); }
+    .toast.error   { background: var(--rojo); }
+
+    /* ── Info strip ── */
+    .info-strip {
+      display: flex; align-items: center; gap: 10px;
+      background: #EFF6FF; border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 16px;
+      border: 1px solid #BFDBFE;
+    }
+    .info-strip p { font-size: 12px; color: #1E40AF; line-height: 1.4; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ICB</div>
+  <div>
+    <h1>Registro de Góndola</h1>
+    <p>Walmart · Canal Moderno</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="info-strip">
+    <span style="font-size:18px">📋</span>
+    <p>Sube fotos de góndola de <strong>Papas Marco Polo</strong> (Amarillas y Rústicas). Selecciona la sala antes de subir.</p>
+  </div>
+
+  <!-- Selección de sala -->
+  <div class="card">
+    <div class="card-title">📍 Sala</div>
+    <select id="sala-select">
+      <option value="">— Selecciona una sala —</option>
+      <!-- Las salas piloto se agregan aquí cuando las confirmen -->
+      <option value="Walmart Piloto 1">Walmart Piloto 1</option>
+      <option value="Walmart Piloto 2">Walmart Piloto 2</option>
+      <option value="Walmart Piloto 3">Walmart Piloto 3</option>
+      <option value="Walmart Piloto 4">Walmart Piloto 4</option>
+    </select>
+  </div>
+
+  <!-- Subida de imágenes -->
+  <div class="card">
+    <div class="card-title">📷 Imágenes de góndola</div>
+
+    <div class="upload-zone" id="upload-zone">
+      <div class="icon">🖼️</div>
+      <h3>Selecciona fotos</h3>
+      <p>Puedes subir varias a la vez desde galería</p>
+      <input type="file" id="file-input" accept="image/*" multiple />
+      <br/>
+      <button class="btn-camara" onclick="document.getElementById('file-input').click()">
+        📁 Elegir desde galería
+      </button>
+      <br/>
+      <button class="btn-camara" style="margin-top:8px; background:#00A651;"
+        onclick="document.getElementById('camera-input').click()">
+        📷 Tomar foto
+      </button>
+      <input type="file" id="camera-input" accept="image/*" capture="environment" style="display:none" />
+    </div>
+
+    <div id="preview-grid"></div>
+    <div class="preview-count" id="preview-count"></div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap" id="progress-wrap">
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-bar"></div>
+    </div>
+    <div class="progress-label" id="progress-label">Subiendo imágenes...</div>
+  </div>
+
+  <!-- Botón subir -->
+  <button class="btn-subir" id="btn-subir" disabled onclick="subirImagenes()">
+    ⬆️ Subir imágenes
+  </button>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── Configuración Supabase ──────────────────────────────
+  const SUPABASE_URL    = 'https://nolpvuulobusfuvjuxob.supabase.co';
+  const SUPABASE_ANON   = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5vbHB2dXVsb2J1c2Z1dmp1eG9iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwMDQ0NjIsImV4cCI6MjA5NjU4MDQ2Mn0.KA6c8-7jS8x4LL83ngTptgD5JCoqFrNs3kcsHwnJCPc';
+  const BUCKET          = 'gondola-imagenes';
+  const TABLA           = 'imagenes_gondola';
+
+  let archivos = [];
+
+  // ── Helpers Supabase ────────────────────────────────────
+  async function supabaseFetch(path, options = {}) {
+    return fetch(`${SUPABASE_URL}${path}`, {
+      ...options,
+      headers: {
+        'apikey': SUPABASE_ANON,
+        'Authorization': `Bearer ${SUPABASE_ANON}`,
+        ...options.headers
+      }
+    });
+  }
+
+  async function subirAStorage(file, nombreArchivo) {
+    const res = await supabaseFetch(
+      `/storage/v1/object/${BUCKET}/${nombreArchivo}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': file.type, 'x-upsert': 'true' },
+        body: file
+      }
+    );
+    if (!res.ok) throw new Error(`Storage error: ${res.status}`);
+    return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${nombreArchivo}`;
+  }
+
+  async function insertarEnDB(sala, urlImagen, nombreArchivo) {
+    const res = await supabaseFetch(`/rest/v1/${TABLA}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ sala, url_imagen: urlImagen, nombre_archivo: nombreArchivo })
+    });
+    if (!res.ok) throw new Error(`DB error: ${res.status}`);
+  }
+
+  // ── Manejo de archivos ──────────────────────────────────
+  function agregarArchivos(nuevos) {
+    for (const f of nuevos) archivos.push(f);
+    renderPreviews();
+    actualizarBoton();
+  }
+
+  function renderPreviews() {
+    const grid = document.getElementById('preview-grid');
+    const count = document.getElementById('preview-count');
+    grid.innerHTML = '';
+    archivos.forEach((f, i) => {
+      const url = URL.createObjectURL(f);
+      const div = document.createElement('div');
+      div.className = 'preview-item';
+      div.innerHTML = `
+        <img src="${url}" />
+        <button class="remove-btn" onclick="removeFile(${i})">✕</button>
+      `;
+      grid.appendChild(div);
+    });
+    count.textContent = archivos.length > 0 ? `${archivos.length} foto(s) seleccionada(s)` : '';
+  }
+
+  function removeFile(i) {
+    archivos.splice(i, 1);
+    renderPreviews();
+    actualizarBoton();
+  }
+
+  function actualizarBoton() {
+    const sala = document.getElementById('sala-select').value;
+    const btn  = document.getElementById('btn-subir');
+    btn.disabled = !(sala && archivos.length > 0);
+  }
+
+  document.getElementById('sala-select').addEventListener('change', actualizarBoton);
+
+  document.getElementById('file-input').addEventListener('change', e => {
+    agregarArchivos(Array.from(e.target.files));
+    e.target.value = '';
+  });
+
+  document.getElementById('camera-input').addEventListener('change', e => {
+    agregarArchivos(Array.from(e.target.files));
+    e.target.value = '';
+  });
+
+  // Drag & drop
+  const zone = document.getElementById('upload-zone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    agregarArchivos(Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/')));
+  });
+
+  // ── Subida principal ────────────────────────────────────
+  async function subirImagenes() {
+    const sala = document.getElementById('sala-select').value;
+    if (!sala || archivos.length === 0) return;
+
+    const btn      = document.getElementById('btn-subir');
+    const pwrap    = document.getElementById('progress-wrap');
+    const pbar     = document.getElementById('progress-bar');
+    const plabel   = document.getElementById('progress-label');
+
+    btn.disabled = true;
+    pwrap.style.display = 'block';
+
+    const errores = [];
+
+    for (let i = 0; i < archivos.length; i++) {
+      const f = archivos[i];
+      plabel.textContent = `Subiendo ${i + 1} de ${archivos.length}...`;
+      pbar.style.width   = `${Math.round(((i) / archivos.length) * 100)}%`;
+
+      try {
+        const ts     = new Date().toISOString().replace(/[:.]/g, '-');
+        const uid    = Math.random().toString(36).slice(2, 8);
+        const ext    = f.name.split('.').pop() || 'jpg';
+        const nombre = `${sala.replace(/\s+/g, '_')}_${ts}_${uid}.${ext}`;
+        const url    = await subirAStorage(f, nombre);
+        await insertarEnDB(sala, url, nombre);
+      } catch (err) {
+        errores.push(f.name);
+        console.error(err);
+      }
+    }
+
+    pbar.style.width = '100%';
+    plabel.textContent = 'Completado';
+
+    setTimeout(() => {
+      pwrap.style.display = 'none';
+      pbar.style.width = '0%';
+    }, 1000);
+
+    if (errores.length === 0) {
+      mostrarToast(`✅ ${archivos.length} foto(s) subida(s) correctamente`, 'success');
+      archivos = [];
+      renderPreviews();
+      document.getElementById('sala-select').value = '';
+    } else {
+      mostrarToast(`⚠️ Error en ${errores.length} foto(s)`, 'error');
+    }
+
+    btn.disabled = true;
+  }
+
+  // ── Toast ───────────────────────────────────────────────
+  function mostrarToast(msg, tipo = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className   = `toast ${tipo} show`;
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+</script>
+
+</body>
+</html>
