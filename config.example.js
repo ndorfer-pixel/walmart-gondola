@@ -1,12 +1,14 @@
-// Copiar este archivo a config.js y completar con tu API key real de Roboflow.
-// config.js no se sube a git (ver .gitignore) — ahí vive la key real.
+// Copiar este archivo a config.js. Solo hace falta para PROBAR LOCAL antes
+// de pushear -- en producción (Vercel) la key vive server-side como
+// variable de entorno (ver api/infer.js) y este archivo ni siquiera existe
+// (está en .gitignore).
 //
-// Esta es una API key PRIVADA de Roboflow (Settings > API Keys), no la
-// "Publishable Key". La publishable key no está autorizada para ejecutar
-// este workflow serverless (probado: devuelve 401 "not authorized for
-// serverless inference").
-//
-// Si tu plan tiene "Advanced API Keys", usá una key con scope limitado a
-// model:infer en vez de una key de acceso completo — reduce el daño si esta
-// key llega a filtrarse desde el navegador.
+// Apunta al proxy local (proxy_roboflow.py, puerto 8744) en vez de a
+// /api/infer -- ese endpoint solo existe una vez deployado en Vercel.
+window.ROBOFLOW_PROXY_URL = "http://localhost:8744/infer";
+
+// Solo necesario si en algún momento querés probar el llamado DIRECTO (sin
+// proxy) para depurar -- poné window.ROBOFLOW_PROXY_URL = null arriba para
+// forzar ese camino. Esta es una API key PRIVADA de Roboflow (Settings >
+// API Keys), no la "Publishable Key" (esa da 401 en este workflow).
 window.ROBOFLOW_API_KEY = "TU_API_KEY_PRIVADA_AQUI";

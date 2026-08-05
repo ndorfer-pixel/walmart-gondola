@@ -103,10 +103,13 @@
    */
   async function runGondolaWorkflow(imageInput, options = {}) {
     const { timeoutMs = DEFAULT_TIMEOUT_MS, retries = DEFAULT_RETRIES } = options;
-    // window.ROBOFLOW_PROXY_URL es opcional: si está definida, se llama a ese
-    // proxy local (ver proxy_roboflow.py) en vez de a Roboflow directo, y la
-    // key no viaja al navegador (el proxy la agrega server-side).
-    const proxyUrl = window.ROBOFLOW_PROXY_URL || null;
+    // window.ROBOFLOW_PROXY_URL: por defecto usa /api/infer (función
+    // serverless de Vercel -- ver api/infer.js), que corre server-side y
+    // evita el "Failed to fetch" del llamado directo desde el navegador; la
+    // key nunca llega al cliente por ese camino. config.js puede pisar esto
+    // con el proxy local (proxy_roboflow.py) para pruebas antes de pushear,
+    // o con `null` explícito para forzar el llamado directo con api_key.
+    const proxyUrl = window.ROBOFLOW_PROXY_URL !== undefined ? window.ROBOFLOW_PROXY_URL : "/api/infer";
     const targetUrl = proxyUrl || ROBOFLOW_WORKFLOW_URL;
     const image = await buildImageInput(imageInput);
     const requestBody = proxyUrl ? { inputs: { image } } : { api_key: getApiKey(), inputs: { image } };
