@@ -269,7 +269,12 @@
   let salaActual = '';
 
   // Clases que el modelo puede detectar y que se guardan como columna en Supabase.
-  const CLASES_COLUMNAS = ['icb', 'lays_amarillas', 'lays_artesanas', 'lays_sabores', 'mp_amarilla', 'mp_rustica', 'mp_sabores', 'no_clasificado'];
+  const CLASES_COLUMNAS = [
+    'icb', 'icb_kraks', 'inferno', 'acuenta', 'buka', 'cuisine', 'evercrisp', 'flip', 'kapy', 'kryzpo',
+    'lays_amarillas', 'lays_artesanas', 'lays_sabores', 'lays_tarro',
+    'mp', 'mp_amarilla', 'mp_rustica', 'mp_sabores',
+    'primor', 'pringles', 'seleccion', 'takis', 'tika', 'no_clasificado',
+  ];
 
   // Paleta fija por clase para que los recuadros sean consistentes entre fotos.
   const PALETA = ['#0071CE', '#00A651', '#E53935', '#F5A623', '#8E44AD', '#16A085', '#D35400', '#2C3E50', '#C0392B', '#27AE60'];
